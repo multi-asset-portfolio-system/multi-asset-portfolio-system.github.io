@@ -98,7 +98,7 @@ window.AlertView = ({ h, botText, inr, ic, when, clientId }) => {
       if ((m = /^Signal Close: (.+)$/.exec(t))) { r.signal = m[1]; continue; }
       if ((m = /^Execution: (.+)$/.exec(t))) { r.exec = m[1]; continue; }
       if (/^(LIVE SIGNAL|Preview Only)/.test(t)) { r.mode = t; continue; }
-      if (/^(ℹ|💡|⏳|📌)/u.test(l)) { r.tail.push(rich(l)); continue; }
+      if (/^(ℹ|💡|⏳|📌|⚠|⚠)/u.test(l)) { r.tail.push(rich(l)); continue; }
       const sc = !/^(•|<b>\d)/.test(l) && SEC.find(([x]) => x.test(t));
       if (sc) { open(sc[1], sc[2], t); continue; }
       if (sub && row) { const k = MORE.find(([x]) => x.test(t)); if (k) { k[1](row, k[0].exec(t)); continue; } }
