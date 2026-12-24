@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8 Backup Console</title>
+<style>
+  :root { --bg:#f4f6f5; --card:#ffffff; --ink:#18201c; --muted:#5f6b65; --line:#d9e0dc; --accent:#1f7a55; --btn:#e8f2ec; --bot:#ffffff; --me:#d9f2e4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111614; --card:#1a201d; --ink:#e7ece9; --muted:#9aa7a0; --line:#2b3530; --accent:#4cc48d; --btn:#22302a; --bot:#1d2521; --me:#1f3a2d; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, "Segoe UI", Arial, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 16px; display:flex; flex-direction:column; gap:12px; min-height:100vh; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0; }
+  .tabs { display:flex; gap:6px; }
+  .tabs button, .row button, .kb button { border:1px solid var(--line); background:var(--btn); color:var(--ink); border-radius:8px; padding:8px 12px; cursor:pointer; font:inherit; }
+  .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .muted { color:var(--muted); font-size:13px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:6px 0 2px; }
+  input[type=text], input[type=password], textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+  #chat { display:flex; flex-direction:column; gap:10px; flex:1; overflow-y:auto; max-height:62vh; padding:4px; }
+  .msg { background:var(--bot); border:1px solid var(--line); border-radius:12px; padding:10px 12px; white-space:pre-wrap; word-wrap:break-word; }
+  .msg.me { align-self:flex-end; background:var(--me); }
+  .kb { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:6px; margin-top:8px; }
+  .kb button:hover, .row button:hover { border-color:var(--accent); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row input[type=text], .row textarea { flex:1; min-width:160px; }
+  textarea { resize:vertical; min-height:40px; max-height:40vh; }
+  code { background:var(--btn); padding:1px 4px; border-radius:4px; }
+  .alert { border-bottom:1px solid var(--line); padding:10px 0; }
+  .alert summary { cursor:pointer; }
+  .err { color:#c0392b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🌐 M8 Backup Console</h1>
+    <div class="tabs"><button id="tBot" class="on">🤖 Bot</button><button id="tAl">📜 Alerts</button><button id="tSet">⚙️ Setup</button></div>
+  </header>
+
+  <section id="setup" class="card" hidden>
+    <div class="muted">Telegram band ho to yahi se wahi saare kaam (same bot, same buttons). Chaabi aapki apni rakhi hui hai (bot / console me "🔑 Chaabi badlo"); bhool gaye to Supabase → Table Editor → m8_system_state → backup_console_key. Sirf is browser me save hoti hai. 10 galat koshish par console 30 min band.</div>
+    <label for="fu">Function URL</label>
+    <input id="fu" type="text" value="https://uguodnuzovwflqcgjnio.supabase.co/functions/v1/m8-bot">
+    <label for="fk">Chaabi (key)</label>
+    <input id="fk" type="password" placeholder="Aapki chaabi (bot me 🔑 Chaabi badlo se rakhi hui)">
+    <div class="row" style="margin-top:10px"><button id="save">Save aur Menu kholo</button><span id="setMsg" class="muted"></span></div>
+  </section>
+
+  <section id="bot" class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div id="chat"></div>
+    <div class="row">
+      <button id="menu">☰ Menu</button>
+      <textarea id="txt" rows="1" placeholder="Naam / rakam / qty / daam likhein… (Shift+Enter = nayi line)"></textarea>
+      <button id="send">Bhejo</button>
+      <label class="muted" style="margin:0"><input id="file" type="file" accept=".csv,text/csv" hidden><span style="cursor:pointer;text-decoration:underline">📄 CSV bhejo</span></label>
+    </div>
+  </section>
+
+  <section id="alerts" class="card" hidden>
+    <div class="row"><button id="reload">↻ Taaza karo</button><span class="muted">Har Friday alert, client orders aur admin messages (180 din)</span></div>
+    <div id="alist"></div>
+  </section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+function safe(html) {
+  // our own bot / engine HTML: escape everything, then allow only b, i, u, code
+  const esc = String(html).replace(/&(?!(amp|lt|gt|quot|#\d+);)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return esc.replace(/&lt;(\/?)(b|i|u|code)&gt;/g, "<$1$2>").replace(/&amp;(amp|lt|gt|quot);/g, "&$1;");
+}
+function url(extra) { const u = $("fu").value.trim(); return u + (u.includes("?") ? "&" : "?") + "api=" + encodeURIComponent($("fk").value.trim()) + (extra || ""); }
+function addMsg(text, me, buttons) {
+  const d = document.createElement("div");
+  d.className = "msg" + (me ? " me" : "");
+  d.innerHTML = safe(text);
+  if (buttons && buttons.length) {
+    const kb = document.createElement("div"); kb.className = "kb";
+    buttons.flat().forEach((b) => { const x = document.createElement("button"); x.textContent = b.text; x.onclick = () => act({ type: "button", data: b.data }, b.text); kb.appendChild(x); });
+    d.appendChild(kb);
+  }
+  $("chat").appendChild(d);
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+async function act(body, label) {
+  if (label) addMsg(label, true);
+  try {
+    const r = await fetch(url(""), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) { addMsg("⚠️ " + (j.error || r.status) + " — ⚙️ Setup me chaabi dekhein", false); return; }
+    if (j.newKey) { $("fk").value = j.newKey; store.set("m8_fk", j.newKey); }
+    if (!j.messages.length) addMsg("✓", false);
+    j.messages.forEach((m) => addMsg(m.text, false, m.buttons));
+  } catch (e) { addMsg("⚠️ Network / URL galat: " + e, false); }
+}
+async function loadAlerts() {
+  $("alist").innerHTML = "<p class='muted'>Load ho raha hai…</p>";
+  try {
+    const r = await fetch(url("&op=alerts&limit=80"));
+    const j = await r.json();
+    if (!r.ok) { $("alist").innerHTML = "<p class='err'>" + safe(j.error || r.status) + "</p>"; return; }
+    $("alist").innerHTML = "";
+    j.alerts.forEach((a) => {
+      const det = document.createElement("details"); det.className = "alert";
+      const first = String(a.body).replace(/<[^>]+>/g, "").split("\n")[0].slice(0, 110);
+      det.innerHTML = "<summary><b>" + new Date(a.created_at).toLocaleString("en-IN") + "</b> · " + safe(a.kind) + " · Telegram " + a.tg_delivered + " — " + safe(first) + "</summary>";
+      const body = document.createElement("div"); body.className = "msg"; body.style.marginTop = "8px"; body.innerHTML = safe(a.body);
+      det.appendChild(body); $("alist").appendChild(det);
+    });
+    if (!j.alerts.length) $("alist").innerHTML = "<p class='muted'>Abhi koi alert save nahi hua.</p>";
+  } catch (e) { $("alist").innerHTML = "<p class='err'>Network / URL galat: " + safe(String(e)) + "</p>"; }
+}
+function tab(which) {
+  $("bot").style.display = which === "bot" ? "flex" : "none"; $("alerts").hidden = which !== "al"; $("setup").hidden = which !== "set";
+  $("tBot").className = which === "bot" ? "on" : ""; $("tAl").className = which === "al" ? "on" : ""; $("tSet").className = which === "set" ? "on" : "";
+  if (which === "al") loadAlerts();
+}
+$("tBot").onclick = () => tab("bot"); $("tAl").onclick = () => tab("al"); $("tSet").onclick = () => tab("set");
+$("reload").onclick = loadAlerts;
+$("menu").onclick = () => act({ type: "text", text: "/menu" }, "/menu");
+$("send").onclick = () => { const t = $("txt").value.trim(); if (!t) return; $("txt").value = ""; act({ type: "text", text: t }, t); };
+$("txt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("send").click(); } });
+$("txt").addEventListener("input", (e) => { e.target.rows = Math.min(14, e.target.value.split("\n").length); });
+$("file").onchange = async () => { const f = $("file").files[0]; if (!f) return; const t = await f.text(); act({ type: "file", name: f.name, size: f.size, content: t }, "📄 " + f.name); $("file").value = ""; };
+$("save").onclick = () => { store.set("m8_fu", $("fu").value.trim()); store.set("m8_fk", $("fk").value.trim()); $("setMsg").textContent = "Saved"; tab("bot"); act({ type: "text", text: "/menu" }); };
+if (store.get("m8_fu")) $("fu").value = store.get("m8_fu");
+if (store.get("m8_fk")) { $("fk").value = store.get("m8_fk"); act({ type: "text", text: "/menu" }); } else { tab("set"); }
+</script>
+</body>
+</html>
