@@ -52,13 +52,13 @@ window.AlertView = ({ h, botText, inr, ic, when, clientId }) => {
   }
   function readClient(b) {
     const r = { sells: [], buys: [], plain: [], notes: [] };
-    for (const l of lines(b)) { const t = txt(l); let m;
+    for (const l0 of lines(b)) { let m; const mk = /^\s*•/.test(l0) && / ⚠️ <b>([^<]+)<\/b>\s*$/.exec(l0), l = mk ? l0.slice(0, mk.index) : l0, t = txt(l), fl = mk ? mk[1] : ""; // fl = NSE's mark on the stock (ASM, circuit)
       if (r.name === undefined && (m = /^(.*) — Net NAV (-?Rs [\d,]+)( \(MTF off\))?$/.exec(t))) { r.name = m[1]; r.nav = rs(m[2]); r.off = !!m[3]; }
       else if (r.name === undefined && (m = /^(.*) — run (.+)$/.exec(t))) { r.name = m[1]; r.run = m[2]; }
       else if ((m = /^Alert: (.+?) close \| Execution: (.+)$/.exec(t))) { r.alert = m[1]; r.exec = m[2]; }
       else if (/^SELL \(pehle\):$/.test(t) || (m = /^BUY \((.+)\):$/.exec(t))) { if (m) r.rule = m[1]; }
-      else if ((m = /^(\S+) (CNC|MTF|ETF|LIQ) — (\S+) qty \(~(-?Rs [\d,]+)\) ?(.*)$/.exec(t))) r.sells.push({ s: m[1], b: m[2], q: m[3], amt: rs(m[4]), why: m[5] });
-      else if ((m = /^(\S+) (CNC|MTF|ETF|LIQ) — (\S+) qty(?: ≤ (Rs [\d,.]+))? \(cash ~(-?Rs [\d,]+)(?:, margin (.+?), loan (Rs [\d,]+))?\) ?(.*)$/.exec(t))) r.buys.push({ s: m[1], b: m[2], q: m[3], lim: m[4], amt: rs(m[5]), mg: m[6], loan: rs(m[7]), why: m[8] });
+      else if ((m = /^(\S+) (CNC|MTF|ETF|LIQ) — (\S+) qty \(~(-?Rs [\d,]+)\) ?(.*)$/.exec(t))) r.sells.push({ s: m[1], b: m[2], q: m[3], amt: rs(m[4]), why: m[5], fl });
+      else if ((m = /^(\S+) (CNC|MTF|ETF|LIQ) — (\S+) qty(?: ≤ (Rs [\d,.]+))? \(cash ~(-?Rs [\d,]+)(?:, margin (.+?), loan (Rs [\d,]+))?\) ?(.*)$/.exec(t))) r.buys.push({ s: m[1], b: m[2], q: m[3], lim: m[4], amt: rs(m[5]), mg: m[6], loan: rs(m[7]), why: m[8], fl });
       else if ((m = /^(BUY|SELL) (\S+) (CNC|MTF|ETF|LIQ) (\S+) qty$/.exec(t))) r.plain.push({ side: m[1], s: m[2], b: m[3], q: m[4] });
       else if ((m = /^Kharcha ~(-?Rs [\d,]+) \| Baad me cash ~(-?Rs [\d,]+)(?: \| MTF loan ~(-?Rs [\d,]+))?$/.exec(t))) { r.fee = rs(m[1]); r.after = rs(m[2]); r.loan = rs(m[3]); }
       else if (t === "Koi order nahi.") r.none = true;
@@ -159,7 +159,7 @@ window.AlertView = ({ h, botText, inr, ic, when, clientId }) => {
   }
   function ticket(b, nav) { // one client's orders in a box of their own
     const r = readClient(b), sum = (a) => a.reduce((x, o) => x + (o.amt || 0), 0), id = clientId(r.name), nm = id ? h`<a href="#/client/${id}">${r.name}</a>` : r.name;
-    const rows = (a, buy) => table([["Stock", (o) => h`${stock(o)} ${prod(o.b)}`, "t"], ["Qty", (o) => h`<b class="b">${qty(o.q)}</b>`, "num"], ...(buy ? [["Limit", (o) => lim(o.lim), "num"]] : []), [buy ? "Cash lagega" : "Paisa aayega", (o) => `~${money(o.amt)}`, "num"], ...(buy ? [["MTF margin", (o) => o.mg || "", "num"], ["Broker loan", (o) => (o.loan ? money(o.loan) : ""), "num"]] : []), ["Wajah", (o) => h`<span class="sub">${o.why}</span>`, "w"]], a, { Stock: "Kul", [buy ? "Cash lagega" : "Paisa aayega"]: `~${money(sum(a))}` });
+    const rows = (a, buy) => table([["Stock", (o) => h`${stock(o)} ${prod(o.b)}${o.fl ? h` <span class="tag wait" title="NSE ki nigrani. Broker MTF na de ya zyada margin maange.">${o.fl}</span>` : ""}`, "t"], ["Qty", (o) => h`<b class="b">${qty(o.q)}</b>`, "num"], ...(buy ? [["Limit", (o) => lim(o.lim), "num"]] : []), [buy ? "Cash lagega" : "Paisa aayega", (o) => `~${money(o.amt)}`, "num"], ...(buy ? [["MTF margin", (o) => o.mg || "", "num"], ["Broker loan", (o) => (o.loan ? money(o.loan) : ""), "num"]] : []), ["Wajah", (o) => h`<span class="sub">${o.why}</span>`, "w"]], a, { Stock: "Kul", [buy ? "Cash lagega" : "Paisa aayega"]: `~${money(sum(a))}` });
     return h`<section class="panel tk" id="tk"><div class="ph"><h2 class="grow">${nm}</h2>${r.off ? h`<span class="tag">MTF off</span>` : ""}${r.run ? h`<span class="sub">run ${r.run}</span>` : ""}${nav || ""}</div>
       ${r.nav === undefined ? "" : facts([["Net NAV", money(r.nav)], ["Bechne se", r.sells.length ? `~${money(sum(r.sells))}` : ""], ["Kharidne me", r.buys.length ? `~${money(sum(r.buys))}` : ""], ["Kharcha", r.fee === undefined ? "" : `~${money(r.fee)}`], ["Baad me cash", r.after === undefined ? "" : `~${money(r.after)}`], ["MTF loan", r.loan ? `~${money(r.loan)}` : ""]])}
       ${r.none ? h`<div class="empty"><b>Koi order nahi.</b></div>` : ""}${r.sells.length ? h`<div class="sh"><span class="tag sell">SELL</span><b>pehle bechein</b><span class="sub">${r.sells.length} order</span></div>${rows(r.sells, false)}` : ""}${r.buys.length ? h`<div class="sh"><span class="tag buy">BUY</span><b>phir kharidein</b><span class="sub">${r.buys.length} order · ${r.rule || ""}</span></div>${rows(r.buys, true)}` : ""}

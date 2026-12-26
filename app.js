@@ -66,7 +66,7 @@ function applyLive() {
   for (const c of x.clients) {
     c.b0 ??= { nav: c.nav, open: c.open }; let up = 0;
     for (const k of c.h) { k.p0 ??= k.p; const q = v.q[k.s]; k.lv = !!q && Math.abs(q.c / k.p0 - 1) < 0.05; if (k.lv) { up += k.q * (q.p - k.p0); k.p = q.p; k.pp = q.c; } } // another previous close = split or bonus today: wait for the evening
-    c.nav = c.b0.nav + up; c.open = c.b0.open + up; const b = v.b?.[c.id]; c.day = b ? c.nav - c.in - b.g : up; c.day0 = b ? b.nav : c.b0.nav;
+    c.nav = c.b0.nav + up; c.open = c.b0.open + up; const b = v.b?.[c.id]; if (b || c.h.length) { c.day = b ? c.nav - c.in - b.g : up; c.day0 = b ? b.nav : c.b0.nav; }
   }
 }
 setInterval(async () => { if (!S.home || !S.tok || document.hidden || !S.isLive || !S.lv?.open) return; const was = total().nav; await livePx(); const a = document.activeElement; if ($("dialog[open]") || S.dirty || (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) return; paint(true); const n = total().nav - was, hv = $(".hv"); if (hv && Math.abs(n) >= 1) hv.classList.add(n > 0 ? "fup" : "fdn"); }, 60000);
