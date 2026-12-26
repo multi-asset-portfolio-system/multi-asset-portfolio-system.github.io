@@ -1,5 +1,5 @@
 /* Shows notifications, nothing else: no page or data is ever kept offline, so the app can never show old numbers. */
-try { importScripts("lang.js?v=d6c9b0f322"); } catch { /* then the notices stay in Hinglish */ }
+try { importScripts("lang.js?v=2f613fc273"); } catch { /* then the notices stay in Hinglish */ }
 const word = async () => { try { return (await (await caches.open("m8")).match("m8-lang")) && self.Lang ? self.Lang.en : (t) => t; } catch { return (t) => t; } }; // the language chosen on this device
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
