@@ -221,7 +221,7 @@ dialog[open]{animation:pop .16s ease-out}@keyframes pop{from{opacity:0;transform
 td.ls{white-space:nowrap}@media (max-width:760px){td.ls{white-space:normal;grid-column:1/-1!important}}
 /* ---- the limit to type at the broker, and what follows an order */
 .lim{display:inline-grid;justify-items:end;gap:1px;padding:5px 10px;border:1px solid var(--act);border-radius:8px;background:var(--actsoft);color:var(--act);cursor:pointer;font:inherit;line-height:1.2}.lim b{font-weight:700}.lim small{font-size:11px;color:var(--ink2)}.lim:active{transform:scale(.97)}
-.later{margin-top:6px}.live.off{color:var(--ink2)}.live.off i{animation:none}
+.later{display:block;margin:6px 0 0 auto;white-space:normal;max-width:150px}.live.off{color:var(--ink2)}.live.off i{animation:none}
 td input[data-sp]{width:110px}
 @media (max-width:760px){table.cards td[data-l="Limit lagao"]{grid-column:1/-1}table.cards td[data-l="Asli daam (sab clients)"]{grid-column:1/-1}.lim b{font-size:16px}.lim{padding:7px 14px}}
 /* ---- the week's steps open what to do */
@@ -235,6 +235,13 @@ tr.opn>td{border-bottom-color:transparent}tr.spt>td{padding-top:0}
 .sph{font-size:12px;color:var(--ink2)}.sph span:nth-child(n+2){text-align:right}
 td [data-a=split]{margin-top:8px}
 @media (max-width:760px){table.cards tr.opn{border-bottom:0}table.cards tr.spt{display:block;padding:0 14px 14px}table.cards tr.spt>td{display:block;width:100%}table.cards tr.spt>td::before{display:none}.spl{max-width:none;text-align:left}.spr{grid-template-columns:minmax(0,1fr) 76px 104px;gap:8px}}
+/* ---- what is open */
+.task{display:flex;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid var(--line2)}.task:first-child{border-top:0}.task>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--todofill)}.task.hot>i{background:var(--down)}.task.soon>i{background:var(--line)}.task .grow{flex:1;min-width:0}.task b{font-weight:600}.task .link{padding:6px 0 0;font-size:13px}
+.tasks.box{border:1px solid var(--line);border-radius:10px}.sech{font-size:14px;margin:16px 0 8px}.sech:first-child{margin-top:0}
+.nlog{display:grid;gap:8px}.nlog button{display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);cursor:pointer;font:inherit}.nlog span{color:var(--ink2);font-size:13px}.nlog small{color:var(--ink2);font-size:12px}
+.bell{position:relative}.bell .cnt{position:absolute;top:-6px;right:-6px;margin:0;min-width:18px;padding:0 5px;font-size:11px}
+@media (max-width:760px){.task{padding:13px 14px}}
+.lglang{display:flex;justify-content:center;margin-top:14px}
 /* ---- movement: once per page, short, and off when the device asks for less */
 .page .stack>*,.page .abox>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) backwards}.page .stack>:nth-child(2){animation-delay:.05s}.page .stack>:nth-child(3){animation-delay:.1s}.page .stack>:nth-child(4){animation-delay:.15s}.page .stack>:nth-child(n+5){animation-delay:.2s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
