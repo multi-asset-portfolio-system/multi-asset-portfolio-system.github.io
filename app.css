@@ -228,6 +228,13 @@ td input[data-sp]{width:110px}
 button.step{border:0;background:none;font:inherit;font-size:13px;color:inherit;text-align:left;cursor:pointer;width:100%}button.step span{color:var(--ink2)}button.step:hover b{text-decoration:underline;text-underline-offset:3px}button.step:active i{transform:scale(.9)}.step i{transition:transform .15s}
 .todo-l{margin:12px 0 14px;padding-left:22px;display:grid;gap:10px;line-height:1.5}
 @media (max-width:760px){button.step{min-height:44px;border-radius:10px}button.step span::after{content:"";display:inline-block;width:7px;height:7px;margin-left:9px;border:solid var(--ink3,var(--ink2));border-width:1.6px 1.6px 0 0;transform:rotate(45deg) translateY(-1px)}}
+/* ---- one stock, a price for every client */
+tr.opn>td{border-bottom-color:transparent}tr.spt>td{padding-top:0}
+.spl{display:grid;gap:8px;max-width:620px;margin-left:auto;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.spr{display:grid;grid-template-columns:minmax(0,1fr) 110px 130px;gap:10px;align-items:center}.spr b{font-weight:600;overflow-wrap:anywhere}.spr .num{text-align:right}.spr input{width:100%;text-align:right}
+.sph{font-size:12px;color:var(--ink2)}.sph span:nth-child(n+2){text-align:right}
+td [data-a=split]{margin-top:8px}
+@media (max-width:760px){table.cards tr.opn{border-bottom:0}table.cards tr.spt{display:block;padding:0 14px 14px}table.cards tr.spt>td{display:block;width:100%}table.cards tr.spt>td::before{display:none}.spl{max-width:none;text-align:left}.spr{grid-template-columns:minmax(0,1fr) 76px 104px;gap:8px}}
 /* ---- movement: once per page, short, and off when the device asks for less */
 .page .stack>*,.page .abox>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) backwards}.page .stack>:nth-child(2){animation-delay:.05s}.page .stack>:nth-child(3){animation-delay:.1s}.page .stack>:nth-child(4){animation-delay:.15s}.page .stack>:nth-child(n+5){animation-delay:.2s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
