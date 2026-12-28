@@ -66,7 +66,7 @@ window.AlertView = ({ h, botText, inr, ic, when, clientId }) => {
     return r;
   }
   const SEC = [[/^(MARKET RADAR|DUAL MARKET)/, "radar", "Bazaar aur system ki haalat"], [/^STEP 1/, "exit", "Bechna"], [/^FRIDAY STOP-LOSS EXIT/, "exit", "Stop-loss: poora bechna"], [/^MTF(-BOOK| )DE-LEVERAGE|^MTF DE-LEVERAGE/, "delev", "MTF kam karna"],
-    [/^MTF ➜ CNC CONVERT/, "conv", "MTF ko CNC banana"], [/^PROFIT-ONLY TRIM/, "trim", "Thoda bechna (trim)"], [/^STEP 2/, "buy", "Naye stock kharidna"], [/^STEP 3/, "topup", "MTF top-up"], [/^STEP 4/, "etf", "Gold aur ETF"], [/^CASH PLAN/, "cash", "Cash plan"],
+    [/^MTF ➜ CNC CONVERT/, "conv", "MTF ko CNC banana"], [/^PROFIT-ONLY TRIM/, "trim", "Thoda bechna (trim)"], [/^LEDGER BHARNA/, "delev", "MTF byaaj ke liye ledger bharna"], [/^STEP 2/, "buy", "Naye stock kharidna"], [/^STEP 3/, "topup", "MTF top-up"], [/^STEP 4/, "etf", "Gold aur ETF"], [/^CASH PLAN/, "cash", "Cash plan"],
     [/^ACTIVE SAFE POSITIONS/, "safe", "Surakshit holdings"], [/^MASTER (MODEL )?PORTFOLIO/, "port", "System ka portfolio"], [/^NEW CLIENT SYNC BASKET/, "basket", "Naye client ki pehle din ki list"], [/^ELIGIBLE FIFO TAX-HARVEST LOTS/, "tax", "Bech sakte hain (FIFO)"]];
   const NAME = { etf: "Gold aur ETF", cash: "Cash aur kharcha" }, P = "(-?\\+?[\\d.,]+%|N/A)", R = "(₹[\\d.,]+|N/A)", re = (s) => new RegExp(`^${s}$`);
   const ROW = [
