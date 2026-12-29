@@ -80,7 +80,7 @@ window.AlertView = ({ h, botText, inr, ic, when, clientId }) => {
     ["safe", re(`(\\S+)(?: \\[([\\w-]+)\\])? \\((.+?%)\\) \\| ${P} \\| ${R} \\((.+)\\)`), (m) => ({ s: m[1], tag: m[2], w: m[3], pl: m[4], px: m[5], buf: m[6] })],
     ["port", re(`(\\d+)\\. (\\S+) — ${P}(?: \\((CNC .+?)\\))? \\(${R} \\| (.+?)\\)(?: \\[([\\w-]+)\\])?`), (m) => ({ i: m[1], s: m[2], w: m[3], mix: m[4], px: m[5], sec: m[6], tag: m[7] })],
     ["port", re(`(\\S+) \\(ETF\\) — ${P} \\(${R}\\)`), (m) => ({ s: m[1], w: m[2], px: m[3], sec: "ETF" })],
-    ["port", re(`(LIQUIDBEES|Ledger free cash) — ${P}(?: \\((.+)\\))?`), (m) => ({ s: m[1], w: m[2], sec: m[3] || "Cash" })],
+    ["port", re(`(LIQUID\\w+|Ledger free cash) — ${P}(?: \\((.+)\\))?`), (m) => ({ s: m[1], w: m[2], sec: m[3] || "Cash" })],
     ["basket", re(`(.+?) \\((CNC|ETF|Reserve.*?)\\): ${P}(?: \\(${R}\\))?`), (m) => ({ s: m[1], b: m[2], w: m[3], px: m[4] })],
     ["tax", re(`(\\S+) \\[(\\w+)\\] \\| Loss: ${P} \\| Held: (\\d+d) \\| Rank #(\\d+) \\| ${R}`), (m) => ({ s: m[1], b: m[2], pl: m[3], held: m[4], rk: m[5], px: m[6] })],
   ];
