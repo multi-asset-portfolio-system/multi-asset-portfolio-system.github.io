@@ -299,3 +299,5 @@ tbody tr.go.sel,tbody tr.go.sel:hover{background:var(--actsoft)}tr.sel .av{backg
 @media (max-width:900px){.cf2{order:9;width:100%;min-height:44px}.cfind input{font-size:16px}table.cards .nohit td{grid-column:1/-1;display:block}}
 @media print{.side,.tabbar,.top button,.btn,.savebar{display:none!important}.shell{display:block}body{background:#fff}}
 .pb0{padding-top:14px}.pb1{padding-top:14px}.in.keep{width:auto;min-height:34px}.logbox{max-height:340px;overflow:auto}.f small{min-height:19px}.chk+.err{margin-top:-4px}
+/* 2 Jan 2027: why the cash differs; the cash fund line */
+.whyb{margin:4px 0 2px}.whyb p{margin-bottom:10px}.chk small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}.lq{display:block;color:var(--ink);margin-bottom:4px}.lqb{border-bottom:1px solid var(--line2)}.lqb .sub{margin-top:4px}
